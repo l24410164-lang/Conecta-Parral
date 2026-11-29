@@ -352,7 +352,7 @@
     /* Directory + Map */
     .content-grid {
       display: grid;
-      grid-template-columns: 1.12fr 1fr;
+      grid-template-columns: 1.05fr 1.05fr;
       gap: 20px;
       align-items: start;
     }
@@ -371,7 +371,7 @@
 
     .biz-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 15px;
       box-shadow: var(--shadow-sm);
@@ -392,6 +392,11 @@
       transform: translateY(-2px);
       border-color: var(--teal);
       box-shadow: var(--shadow-md);
+    }
+
+    .biz-card.selected-card {
+      border-color: var(--gmaps);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
     }
 
     .biz-thumb {
@@ -522,7 +527,7 @@
       flex-wrap: wrap;
     }
 
-    /* Map */
+    /* Map Panel */
     .map-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -563,7 +568,7 @@
       border: none;
       background: var(--surface);
       color: var(--navy);
-      padding: 4px 9px;
+      padding: 4px 10px;
       font-family: inherit;
       font-size: 0.74rem;
       font-weight: 700;
@@ -576,37 +581,66 @@
     }
 
     #map {
-      height: 510px;
+      height: 430px;
       width: 100%;
       z-index: 1;
     }
 
-    /* Vista detallada del lugar al pulsar el pin en el mapa */
-    .place-spotlight {
-      display: none;
+    /* Panel directo de "Cómo llegar" debajo del mapa */
+    .route-card {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 15px 16px;
     }
 
-    .place-spotlight.active {
-      display: block;
+    .route-empty {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .spotlight-head {
+    .route-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .spotlight-embed {
-      width: 100%;
-      height: 200px;
+    .route-steps {
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      margin: 8px 0 10px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font-size: 0.82rem;
+    }
+
+    .route-badge {
+      display: inline-block;
+      background: #E8F0FE;
+      color: var(--gmaps);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .steps-list {
+      list-style: decimal;
+      padding-left: 18px;
+      max-height: 120px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    .steps-list li {
+      margin-bottom: 4px;
     }
 
     .custom-pin {
@@ -621,6 +655,12 @@
       border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .custom-pin.active-pin {
+      background: #1A73E8;
+      width: 38px;
+      height: 38px;
     }
 
     .custom-pin span {
@@ -900,8 +940,8 @@
 
           <div class="form-grid">
             <div class="field">
-              <label>Dirección en Hidalgo del Parral *</label>
-              <input type="text" id="fAddress" required placeholder="Calle, colonia y código postal" />
+              <label>Dirección real en Hidalgo del Parral *</label>
+              <input type="text" id="fAddress" required placeholder="Calle, número, colonia y código postal" />
             </div>
             <div class="field">
               <label>Horario *</label>
@@ -920,7 +960,7 @@
           </div>
 
           <div class="field">
-            <label>Ubica el pin en el mapa de Parral:</label>
+            <label>Ubica el pin exacto en el mapa de Parral:</label>
           </div>
           <div id="pickerMap"></div>
           <div style="display:flex; gap:14px; font-size:0.76rem; color:var(--muted); margin-bottom:10px;">
@@ -945,7 +985,7 @@
           type="text"
           id="searchInput"
           class="search-box"
-          placeholder="Buscar comercio, colonia (Topo Chico, Kennedy, Palmilla...), platillo o servicio..."
+          placeholder="Buscar comercio, colonia (Topo Chico, Centro, Magisterial...), platillo o servicio..."
           oninput="renderAll()"
         />
         <label class="check-filter">
@@ -967,18 +1007,25 @@
 
       <aside class="map-panel">
         <div class="map-top">
-          <span>Ubicaciones en Hidalgo del Parral</span>
+          <span>Mapa Real y Ruta · Hidalgo del Parral</span>
           <div style="display:flex; align-items:center; gap:8px;">
             <div class="map-layer-switch">
-              <button type="button" class="layer-btn active" id="btnStreet" onclick="switchMapLayer('street')">Mapa</button>
+              <button type="button" class="layer-btn active" id="btnStreet" onclick="switchMapLayer('street')">Calles</button>
               <button type="button" class="layer-btn" id="btnSat" onclick="switchMapLayer('sat')">Satélite</button>
             </div>
             <span id="countLabel" style="color: var(--teal);"></span>
           </div>
         </div>
+
         <div id="map"></div>
-        <!-- Vista real del lugar + cómo llegar al pulsar el pin de ubicación -->
-        <div class="place-spotlight" id="placeSpotlight"></div>
+
+        <!-- Caja directa de Cómo llegar con ruta real dibujada en el mapa -->
+        <div class="route-card" id="routeCard">
+          <div class="route-empty">
+            <span>Toca cualquier local o pin rojo del mapa para ver <strong>cómo llegar</strong> y trazar la ruta por calles.</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="useMyLocation()">Usar mi ubicación GPS</button>
+          </div>
+        </div>
       </aside>
     </section>
   </main>
@@ -1061,9 +1108,9 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const DB_KEY = 'conecta_parral_db_v4';
-    const OWNER_KEY = 'conecta_parral_owner_v4';
-    const PARRAL_CENTER = [26.9317, -105.6664];
+    const DB_KEY = 'conecta_parral_db_v6';
+    const OWNER_KEY = 'conecta_parral_owner_v6';
+    const PARRAL_CENTER = [26.9317, -105.6664]; // Plaza Principal / Centro de Parral
 
     const CATEGORIES = [
       'Todos',
@@ -1082,6 +1129,7 @@
       'Antojitos': { bg: 'linear-gradient(135deg, #A67B18, #0B3B60)', badge: 'ANTOJITOS' }
     };
 
+    // Ubicaciones y direcciones reales en Hidalgo del Parral, Chihuahua
     const INITIAL_LOCAL_BUSINESSES = [
       {
         id: 'loc-1',
@@ -1093,8 +1141,8 @@
         isOpen: true,
         hasDelivery: true,
         deliveryNote: 'Domicilio disponible en Topo Chico y colonias cercanas',
-        lat: 26.9254,
-        lng: -105.6762,
+        lat: 26.9248,
+        lng: -105.6768,
         ownerEmail: 'dueno@conectaparral.mx',
         views: 94,
         description: 'Pequeño negocio de crepas dulces y saladas recién hechas y waffles en Topo Chico.',
@@ -1108,17 +1156,17 @@
         id: 'loc-2',
         name: 'Sútu Uñas y Más',
         category: 'Uñas y Belleza',
-        address: 'Col. Kennedy, Hidalgo del Parral, Chih.',
+        address: 'Col. El Conejo, 33850 Hidalgo del Parral, Chih.',
         phone: '627 119 6034',
         hours: 'Mar - Dom · 11:00 - 20:00',
         isOpen: true,
         hasDelivery: false,
         deliveryNote: 'Atención en estudio con cita previa',
-        lat: 26.9278,
-        lng: -105.6580,
+        lat: 26.9369,
+        lng: -105.6708,
         ownerEmail: 'dueno@conectaparral.mx',
         views: 41,
-        description: 'Emprendimiento de uñas acrílicas, gel semipermanente y detalles de belleza poco conocido en la colonia Kennedy.',
+        description: 'Emprendimiento de uñas acrílicas, gel semipermanente y detalles de belleza poco conocido en Parral.',
         menu: [
           { item: 'Aplicación de gel semipermanente', price: '$180' },
           { item: 'Uñas acrílicas esculturales básicas', price: '$320' },
@@ -1129,17 +1177,17 @@
         id: 'loc-3',
         name: 'María Bonita Boutique',
         category: 'Ropa y Boutique',
-        address: 'Col. Talleres, Hidalgo del Parral, Chih.',
-        phone: '627 134 2098',
+        address: 'Calle J. Agustín Escudero 67, Col. Centro Histórico, 33800 Hidalgo del Parral, Chih.',
+        phone: '627 112 2463',
         hours: 'Lun - Vie · 11:00 - 19:00',
         isOpen: true,
         hasDelivery: true,
         deliveryNote: 'Envíos locales a domicilio en Parral',
-        lat: 26.9355,
-        lng: -105.6720,
+        lat: 26.9288,
+        lng: -105.6656,
         ownerEmail: 'dueno@conectaparral.mx',
         views: 37,
-        description: 'Boutique de barrio en Talleres con prendas de temporada y opciones de apartado.',
+        description: 'Boutique local con prendas de temporada, accesorios para dama y opciones de apartado.',
         menu: [
           { item: 'Blusa casual de temporada', price: '$240' },
           { item: 'Conjunto dos piezas', price: '$390' },
@@ -1150,17 +1198,17 @@
         id: 'loc-4',
         name: 'Eliana Boutique',
         category: 'Ropa y Boutique',
-        address: 'Col. Juárez, Hidalgo del Parral, Chih.',
+        address: 'Av. Independencia 163, Col. del Parque / Centro, 33800 Hidalgo del Parral, Chih.',
         phone: '627 108 5512',
         hours: 'Mar - Sáb · 10:00 - 19:00',
         isOpen: true,
         hasDelivery: true,
         deliveryNote: 'Entrega a domicilio previa coordinación',
-        lat: 26.9292,
-        lng: -105.6710,
+        lat: 26.9319,
+        lng: -105.6634,
         ownerEmail: 'dueno@conectaparral.mx',
         views: 29,
-        description: 'Pequeña tienda de ropa y accesorios en la colonia Juárez con trato directo.',
+        description: 'Tienda de ropa y complementos de moda local con trato directo.',
         menu: [
           { item: 'Top básico en algodón', price: '$165' },
           { item: 'Pantalón de vestir / casual', price: '$330' },
@@ -1171,17 +1219,17 @@
         id: 'loc-5',
         name: 'Antojitos "Corral"',
         category: 'Antojitos',
-        address: 'Col. Palmilla, Hidalgo del Parral, Chih.',
+        address: 'Calle Juan de Dios Peza 16, Col. Magisterial, 33860 Hidalgo del Parral, Chih.',
         phone: '627 140 9921',
         hours: 'Vie - Dom · 18:00 - 23:00',
         isOpen: true,
         hasDelivery: true,
-        deliveryNote: 'Servicio a domicilio en Palmilla y zonas cercanas',
-        lat: 26.9225,
-        lng: -105.6635,
+        deliveryNote: 'Servicio a domicilio en Magisterial y colonias cercanas',
+        lat: 26.9347,
+        lng: -105.6562,
         ownerEmail: 'dueno@conectaparral.mx',
         views: 53,
-        description: 'Cocina de antojitos de barrio en Palmilla preparada en casa durante las tardes.',
+        description: 'Cocina de antojitos de barrio en Col. Magisterial preparada al momento.',
         menu: [
           { item: 'Orden de flautas (4 pzas)', price: '$65' },
           { item: 'Quesadillas hechas a mano (3 pzas)', price: '$70' },
@@ -1192,17 +1240,17 @@
         id: 'loc-6',
         name: 'Estética Michelle y Barbershop',
         category: 'Barbería y Estética',
-        address: 'Col. Morelos, Hidalgo del Parral, Chih.',
-        phone: '627 519 8843',
+        address: 'Calle Oro 23, Col. Centro / Oro, 33839 Hidalgo del Parral, Chih.',
+        phone: '627 133 9146',
         hours: 'Lun - Sáb · 10:00 - 20:00',
         isOpen: false,
         hasDelivery: false,
-        deliveryNote: 'Servicio presencial en la colonia Morelos',
-        lat: 26.9340,
-        lng: -105.6595,
+        deliveryNote: 'Servicio presencial en Calle Oro',
+        lat: 26.9296,
+        lng: -105.6701,
         ownerEmail: 'dueno@conectaparral.mx',
         views: 46,
-        description: 'Espacio local en Morelos para cortes de cabello, perfilado de barba y cuidado capilar.',
+        description: 'Espacio local para cortes de cabello, perfilado de barba y cuidado capilar.',
         menu: [
           { item: 'Corte de cabello / fade', price: '$120' },
           { item: 'Corte y arreglo de barba', price: '$160' },
@@ -1214,9 +1262,11 @@
     let db = loadDb();
     let ownerSession = loadOwnerSession();
     let activeCategory = 'Todos';
-    let authMode = 'register'; // 'register' | 'login'
+    let selectedBizId = null;
+    let userOrigin = null; // { lat, lng, label }
+    let authMode = 'register';
     let selectedPlan = 'basic';
-    let mainMap, markersLayer, streetLayer, satLayer, pickerMap, pickerPin;
+    let mainMap, markersLayer, routeLayer, streetLayer, satLayer, pickerMap, pickerPin;
 
     function loadDb() {
       try {
@@ -1260,56 +1310,180 @@
     }
 
     function getGoogleMapsDirectionsUrl(b) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`;
+      const dest = encodeURIComponent(`${b.name}, ${b.address}`);
+      return `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
     }
 
-    function getGoogleMapsEmbedUrl(b) {
-      return `https://maps.google.com/maps?q=${b.lat},${b.lng}&hl=es&z=17&output=embed`;
-    }
-
-    function showPlaceOnMap(b) {
-      if (!b) return;
-      if (mainMap) {
-        mainMap.flyTo([b.lat, b.lng], 17, { duration: 0.85 });
+    function useMyLocation() {
+      if (!navigator.geolocation) {
+        showToast('Tu navegador no soporta GPS; usaremos el Centro de Parral.');
+        return;
       }
-      const spot = document.getElementById('placeSpotlight');
+      showToast('Obteniendo tu ubicación actual...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userOrigin = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            label: 'Tu ubicación actual (GPS)'
+          };
+          showToast('Ubicación GPS lista');
+          if (selectedBizId) {
+            const b = db.businesses.find(x => x.id === selectedBizId);
+            if (b) showRouteToBusiness(b);
+          }
+        },
+        () => {
+          userOrigin = {
+            lat: PARRAL_CENTER[0],
+            lng: PARRAL_CENTER[1],
+            label: 'Centro de Hidalgo del Parral'
+          };
+          showToast('Usando Centro de Parral como punto de partida');
+          if (selectedBizId) {
+            const b = db.businesses.find(x => x.id === selectedBizId);
+            if (b) showRouteToBusiness(b);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    }
+
+    function translateManeuver(step) {
+      const type = step.maneuver?.type || '';
+      const mod = step.maneuver?.modifier || '';
+      const street = step.name ? ` por ${step.name}` : '';
+      const dirMap = {
+        left: 'a la izquierda',
+        right: 'a la derecha',
+        'slight left': 'ligeramente a la izquierda',
+        'slight right': 'ligeramente a la derecha',
+        straight: 'derecho'
+      };
+      const turnText = dirMap[mod] ? ` ${dirMap[mod]}` : '';
+
+      if (type === 'depart') return `Sal${street}`;
+      if (type === 'arrive') return 'Llegas a tu destino';
+      if (type === 'roundabout') return `Toma la glorieta${street}`;
+      return `Gira${turnText}${street}`;
+    }
+
+    async function showRouteToBusiness(b) {
+      if (!b || !mainMap) return;
+      selectedBizId = b.id;
+      renderAll();
+
+      const origin = userOrigin || {
+        lat: PARRAL_CENTER[0],
+        lng: PARRAL_CENTER[1],
+        label: 'Centro de Hidalgo del Parral'
+      };
+
+      const routeCard = document.getElementById('routeCard');
       const dirUrl = getGoogleMapsDirectionsUrl(b);
-      const embedUrl = getGoogleMapsEmbedUrl(b);
 
-      spot.classList.add('active');
-      spot.innerHTML = `
-        <div class="spotlight-head">
+      routeCard.innerHTML = `
+        <div class="route-header">
           <div>
-            <span style="font-size:0.72rem; font-weight:800; color:var(--gmaps); text-transform:uppercase;">Lugar exacto del negocio</span>
-            <h3 style="font-size:0.98rem; font-weight:800; color:var(--navy);">${b.name}</h3>
-            <p style="font-size:0.79rem; color:var(--text);">${b.address}</p>
+            <span style="font-size:0.72rem; font-weight:800; color:var(--gmaps); text-transform:uppercase;">Cómo llegar</span>
+            <h3 style="font-size:1rem; font-weight:800; color:var(--navy);">${b.name}</h3>
+            <p style="font-size:0.8rem; color:var(--text);">${b.address}</p>
           </div>
-          <button type="button" class="x-btn" onclick="closeSpotlight()" title="Cerrar vista">&times;</button>
+          <button type="button" class="x-btn" onclick="clearSelectedRoute()" title="Cerrar ruta">&times;</button>
         </div>
-
-        <iframe
-          class="spotlight-embed"
-          src="${embedUrl}"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title="Ubicación de ${b.name}"
-        ></iframe>
-
+        <div class="route-steps">Calculando ruta por calles desde <strong>${origin.label}</strong>...</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="${dirUrl}" target="_blank" rel="noopener" class="btn btn-gmaps btn-sm">
-            Cómo llegar en Google Maps
-          </a>
-          <button type="button" class="btn btn-teal btn-sm" onclick="openDetail('${b.id}')">
-            Ver menú
-          </button>
+          <a href="${dirUrl}" target="_blank" rel="noopener" class="btn btn-gmaps btn-sm">Abrir ruta en Google Maps</a>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="useMyLocation()">Calcular desde mi GPS</button>
         </div>
       `;
+
+      if (window.innerWidth <= 980) {
+        document.querySelector('.map-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // Zoom cercano directo al local mientras se traza la ruta
+      mainMap.flyTo([b.lat, b.lng], 16, { duration: 0.7 });
+
+      try {
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&steps=true`;
+        const res = await fetch(osrmUrl);
+        const data = await res.json();
+
+        routeLayer.clearLayers();
+
+        if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+          const route = data.routes[0];
+          const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+
+          const polyline = L.polyline(coords, {
+            color: '#1A73E8',
+            weight: 6,
+            opacity: 0.9
+          }).addTo(routeLayer);
+
+          L.circleMarker([origin.lat, origin.lng], {
+            radius: 7,
+            color: '#fff',
+            weight: 2,
+            fillColor: '#0B3B60',
+            fillOpacity: 1
+          }).bindPopup(`Origen: ${origin.label}`).addTo(routeLayer);
+
+          mainMap.fitBounds(polyline.getBounds(), { padding: [45, 45] });
+
+          const km = (route.distance / 1000).toFixed(1);
+          const mins = Math.max(1, Math.round(route.duration / 60));
+          const steps = (route.legs[0]?.steps || [])
+            .map(s => translateManeuver(s))
+            .filter(Boolean);
+
+          routeCard.innerHTML = `
+            <div class="route-header">
+              <div>
+                <span style="font-size:0.72rem; font-weight:800; color:var(--gmaps); text-transform:uppercase;">Cómo llegar</span>
+                <h3 style="font-size:1rem; font-weight:800; color:var(--navy);">${b.name}</h3>
+                <p style="font-size:0.8rem; color:var(--text);">${b.address}</p>
+              </div>
+              <button type="button" class="x-btn" onclick="clearSelectedRoute()" title="Cerrar ruta">&times;</button>
+            </div>
+
+            <div class="route-steps">
+              <span class="route-badge">${mins} min en auto · ${km} km (desde ${origin.label})</span>
+              <ol class="steps-list">
+                ${steps.map(st => `<li>${st}</li>`).join('')}
+              </ol>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a href="${dirUrl}" target="_blank" rel="noopener" class="btn btn-gmaps btn-sm">Iniciar navegación en Google Maps</a>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="useMyLocation()">Desde mi ubicación GPS</button>
+              <button type="button" class="btn btn-teal btn-sm" onclick="focusExactBuilding('${b.id}')">Acercar al local</button>
+            </div>
+          `;
+        }
+      } catch (_) {
+        // Si falla el servicio de rutas en red, igual queda el zoom y el botón directo a Google Maps
+      }
     }
 
-    function closeSpotlight() {
-      const spot = document.getElementById('placeSpotlight');
-      spot.classList.remove('active');
-      spot.innerHTML = '';
+    function focusExactBuilding(id) {
+      const b = db.businesses.find(x => x.id === id);
+      if (!b || !mainMap) return;
+      mainMap.flyTo([b.lat, b.lng], 18, { duration: 0.7 });
+    }
+
+    function clearSelectedRoute() {
+      selectedBizId = null;
+      if (routeLayer) routeLayer.clearLayers();
+      if (mainMap) mainMap.setView(PARRAL_CENTER, 13);
+      document.getElementById('routeCard').innerHTML = `
+        <div class="route-empty">
+          <span>Toca cualquier local o pin rojo del mapa para ver <strong>cómo llegar</strong> y trazar la ruta por calles.</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="useMyLocation()">Usar mi ubicación GPS</button>
+        </div>
+      `;
+      renderAll();
     }
 
     function switchMapLayer(mode) {
@@ -1638,8 +1812,7 @@
 
     function resetHome() {
       clearFilters();
-      closeSpotlight();
-      if (mainMap) mainMap.setView(PARRAL_CENTER, 13);
+      clearSelectedRoute();
     }
 
     function getFiltered() {
@@ -1716,7 +1889,7 @@
       `;
 
       document.getElementById('detailModal').classList.add('open');
-      showPlaceOnMap(b);
+      showRouteToBusiness(b);
     }
 
     function renderAll() {
@@ -1738,9 +1911,10 @@
         listEl.innerHTML = list.map(b => {
           const theme = THUMB_THEMES[b.category] || { bg: 'linear-gradient(135deg, #0B3B60, #1E7E8B)', badge: 'LOCAL' };
           const topMenu = (b.menu || []).slice(0, 2).map(m => `${m.item} (${m.price})`).join(' · ');
+          const isSelected = selectedBizId === b.id;
 
           return `
-            <article class="biz-card" onclick="openDetail('${b.id}')">
+            <article class="biz-card ${isSelected ? 'selected-card' : ''}" onclick="openDetail('${b.id}')">
               <div class="biz-thumb" style="background:${theme.bg};">
                 <div>${theme.badge}</div>
                 <small>${b.hasDelivery ? 'A domicilio' : 'En local'}</small>
@@ -1776,6 +1950,7 @@
                 </div>
 
                 <div class="biz-actions">
+                  <button type="button" class="btn btn-gmaps btn-sm" onclick="event.stopPropagation(); showRouteToBusiness(db.businesses.find(x => x.id === '${b.id}'))">Cómo llegar</button>
                   <button type="button" class="btn btn-register btn-sm" onclick="event.stopPropagation(); openDetail('${b.id}')">Ver menú completo y detalles</button>
                 </div>
               </div>
@@ -1787,9 +1962,10 @@
       if (mainMap && markersLayer) {
         markersLayer.clearLayers();
         list.forEach(b => {
+          const isSelected = selectedBizId === b.id;
           const pinIcon = L.divIcon({
             className: '',
-            html: `<div class="custom-pin"><span>●</span></div>`,
+            html: `<div class="custom-pin ${isSelected ? 'active-pin' : ''}"><span>●</span></div>`,
             iconSize: [34, 34],
             iconAnchor: [17, 34],
             popupAnchor: [0, -32]
@@ -1799,14 +1975,14 @@
           const marker = L.marker([b.lat, b.lng], { icon: pinIcon }).addTo(markersLayer);
 
           marker.on('click', () => {
-            showPlaceOnMap(b);
+            showRouteToBusiness(b);
           });
 
           marker.bindPopup(`
-            <div style="min-width:205px;">
+            <div style="min-width:210px;">
               <strong style="font-size:13px; color:#0B3B60;">${b.name}</strong><br/>
               <span style="font-size:11px; color:#1E7E8B; font-weight:700;">${b.category} · ${b.hasDelivery ? 'A domicilio' : 'Solo en local'}</span><br/>
-              <span style="font-size:11px; color:#444; display:block; margin:4px 0;">${b.address}</span>
+              <span style="font-size:11px; color:#333; display:block; margin:4px 0;">${b.address}</span>
               <div style="display:flex; gap:6px; margin-top:6px;">
                 <a href="${dirUrl}" target="_blank" rel="noopener" style="padding:5px 9px; background:#1A73E8; color:#fff; text-decoration:none; border-radius:6px; font-size:11px; font-weight:700;">Cómo llegar</a>
                 <button onclick="openDetail('${b.id}')" style="padding:5px 9px; background:#0B3B60; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700;">Ver menú</button>
@@ -1832,6 +2008,7 @@
 
       streetLayer.addTo(mainMap);
       markersLayer = L.layerGroup().addTo(mainMap);
+      routeLayer = L.layerGroup().addTo(mainMap);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
