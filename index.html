@@ -18,6 +18,8 @@
       --gold: #C99A2E;
       --gold-dark: #A67B18;
       --gold-soft: #FDF6E3;
+      --gmaps: #1A73E8;
+      --gmaps-dark: #1557B0;
       --bg: #F6F5F0;
       --surface: #FFFFFF;
       --surface-alt: #F9FAFB;
@@ -184,6 +186,15 @@
       background: var(--gold-dark);
     }
 
+    .btn-gmaps {
+      background: var(--gmaps);
+      color: #fff;
+    }
+
+    .btn-gmaps:hover {
+      background: var(--gmaps-dark);
+    }
+
     .btn-ghost {
       background: var(--surface);
       color: var(--navy);
@@ -341,7 +352,7 @@
     /* Directory + Map */
     .content-grid {
       display: grid;
-      grid-template-columns: 1.12fr 1fr;
+      grid-template-columns: 1.08fr 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -360,7 +371,7 @@
 
     .biz-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 15px;
       box-shadow: var(--shadow-sm);
@@ -381,6 +392,11 @@
       transform: translateY(-2px);
       border-color: var(--teal);
       box-shadow: var(--shadow-md);
+    }
+
+    .biz-card.focused {
+      border-color: var(--gmaps);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.16);
     }
 
     .biz-thumb {
@@ -529,20 +545,73 @@
     }
 
     .map-top {
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--navy);
     }
 
+    .map-layer-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .layer-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--navy);
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .layer-btn.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
     #map {
-      height: 510px;
+      height: 520px;
       width: 100%;
       z-index: 1;
+    }
+
+    /* Google Maps Style Location Spot Card inside Map */
+    .place-spotlight {
+      display: none;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .place-spotlight.active {
+      display: block;
+    }
+
+    .spotlight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .spotlight-embed {
+      width: 100%;
+      height: 190px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin: 8px 0 10px;
     }
 
     #pickerMap {
@@ -551,6 +620,27 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       margin: 6px 0 10px;
+    }
+
+    /* Custom Map Pin */
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: #EA4335;
+      color: #fff;
+      border: 2.5px solid #fff;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .custom-pin span {
+      transform: rotate(45deg);
+      font-size: 13px;
+      font-weight: 800;
     }
 
     /* Forms & Modals */
@@ -604,7 +694,7 @@
     .modal-box {
       background: var(--surface);
       border-radius: var(--radius-lg);
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -736,9 +826,8 @@
   <header>
     <div class="header-inner">
       <div class="brand" onclick="resetHome()">
-        <!-- Logotipo CP Conecta Parral (nítido, con silueta urbana y nodos de red) -->
+        <!-- Logotipo CP Conecta Parral -->
         <svg width="52" height="52" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Conecta Parral">
-          <!-- Nodos exteriores -->
           <circle cx="24" cy="12" r="4.5" fill="#1E7E8B"/>
           <line x1="24" y1="16.5" x2="29" y2="23" stroke="#1E7E8B" stroke-width="2.4" stroke-linecap="round"/>
           <circle cx="96" cy="12" r="4.5" fill="#1E7E8B"/>
@@ -748,15 +837,12 @@
           <circle cx="10" cy="48" r="4" fill="#1E7E8B"/>
           <line x1="14" y1="48" x2="19" y2="48" stroke="#1E7E8B" stroke-width="2.2" stroke-linecap="round"/>
 
-          <!-- Letra C geométrica -->
           <path d="M58 26 L38 14 L18 26 L18 88 L38 100 L58 88 L58 73 L43 82 L31 75 L31 39 L43 32 L58 41 Z" fill="#0B3B60"/>
           <polygon points="38,14 58,26 43,32 31,25" fill="#1E7E8B"/>
           <polygon points="18,26 31,39 31,75 18,88" fill="#145D67"/>
 
-          <!-- Silueta urbana interior -->
           <path d="M26 62 V51 L30 48 L34 51 V62 M34 62 V43 L38.5 37 L43 43 V62 M43 62 V52 L47 49 L51 52 V62" fill="#FFFFFF" stroke="#0B3B60" stroke-width="1.2" stroke-linejoin="round"/>
 
-          <!-- Letra P geométrica -->
           <path d="M66 26 L86 14 L106 26 L106 54 L86 66 L79 62 L79 102 L66 94 Z" fill="#1E7E8B"/>
           <polygon points="86,14 106,26 86,38 79,34" fill="#C99A2E"/>
           <polygon points="79,34 86,38 86,52 79,48" fill="#FFFFFF"/>
@@ -820,8 +906,8 @@
 
           <div class="form-grid">
             <div class="field">
-              <label>Dirección en Hidalgo del Parral *</label>
-              <input type="text" id="fAddress" required placeholder="Calle, colonia y código postal" />
+              <label>Dirección exacta en Hidalgo del Parral *</label>
+              <input type="text" id="fAddress" required placeholder="Calle, número, colonia y código postal" />
             </div>
             <div class="field">
               <label>Horario *</label>
@@ -836,11 +922,11 @@
 
           <div class="field" style="margin-bottom: 10px;">
             <label>Menú o lista de productos/servicios (uno por línea, formato: Producto — $Precio)</label>
-            <textarea id="fMenu" rows="3" placeholder="Crepa Nutella y fresa — $75&#10;Waffle con cajeta y nuez — $68"></textarea>
+            <textarea id="fMenu" rows="3" placeholder="Crepa Nutella y fresa — $78&#10;Waffle con cajeta y nuez — $69"></textarea>
           </div>
 
           <div class="field">
-            <label>Ubica el pin en el mapa de Parral:</label>
+            <label>Ubica el pin exacto del local en el mapa de Parral:</label>
           </div>
           <div id="pickerMap"></div>
           <div style="display:flex; gap:14px; font-size:0.76rem; color:var(--muted); margin-bottom:10px;">
@@ -865,7 +951,7 @@
           type="text"
           id="searchInput"
           class="search-box"
-          placeholder="Buscar comercio, colonia (Topo Chico, Centro, Almanceña...), platillo o servicio..."
+          placeholder="Buscar comercio, colonia (Topo Chico, Kennedy, Palmilla...), platillo o servicio..."
           oninput="renderAll()"
         />
         <label class="check-filter">
@@ -887,10 +973,20 @@
 
       <aside class="map-panel">
         <div class="map-top">
-          <span>Ubicaciones en Hidalgo del Parral</span>
-          <span id="countLabel" style="color: var(--teal);"></span>
+          <span>Mapa y Ubicación Exacta · Parral</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="map-layer-switch">
+              <button type="button" class="layer-btn active" id="btnLayerStreet" onclick="setMapLayer('street')">Mapa</button>
+              <button type="button" class="layer-btn" id="btnLayerSat" onclick="setMapLayer('sat')">Satélite</button>
+            </div>
+            <span id="countLabel" style="color: var(--teal);"></span>
+          </div>
         </div>
+
         <div id="map"></div>
+
+        <!-- Ficha tipo Google Maps al pulsar el pin o "Ver ubicación exacta" -->
+        <div class="place-spotlight" id="placeSpotlight"></div>
       </aside>
     </section>
   </main>
@@ -973,8 +1069,8 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const DB_KEY = 'conecta_parral_db_v4';
-    const OWNER_KEY = 'conecta_parral_owner_v4';
+    const DB_KEY = 'conecta_parral_db_v5';
+    const OWNER_KEY = 'conecta_parral_owner_v5';
     const PARRAL_CENTER = [26.9317, -105.6664];
 
     const CATEGORIES = [
@@ -1000,6 +1096,7 @@
         name: 'CREPE (Crepas & waffles)',
         category: 'Comida y Postres',
         address: 'Prof. Daniel Royal 1, Topo Chico, 33834 Hidalgo del Parral, Chih.',
+        reference: 'A unos pasos de la calle principal de Topo Chico, fachada residencial con anuncio de crepas.',
         phone: '627 123 3087',
         hours: 'Mar - Dom · 17:00 - 22:30',
         isOpen: true,
@@ -1021,6 +1118,7 @@
         name: 'Sútu Uñas y Más',
         category: 'Uñas y Belleza',
         address: 'Col. Kennedy, Hidalgo del Parral, Chih.',
+        reference: 'Zona habitacional de la Col. Kennedy, atención previa cita por WhatsApp.',
         phone: '627 119 6034',
         hours: 'Mar - Dom · 11:00 - 20:00',
         isOpen: true,
@@ -1042,6 +1140,7 @@
         name: 'María Bonita Boutique',
         category: 'Ropa y Boutique',
         address: 'Col. Talleres, Hidalgo del Parral, Chih.',
+        reference: 'Local pequeño en calle tranquila de Col. Talleres.',
         phone: '627 134 2098',
         hours: 'Lun - Vie · 11:00 - 19:00',
         isOpen: true,
@@ -1063,6 +1162,7 @@
         name: 'Eliana Boutique',
         category: 'Ropa y Boutique',
         address: 'Col. Juárez, Hidalgo del Parral, Chih.',
+        reference: 'A dos cuadras del acceso principal de Col. Juárez.',
         phone: '627 108 5512',
         hours: 'Mar - Sáb · 10:00 - 19:00',
         isOpen: true,
@@ -1084,6 +1184,7 @@
         name: 'Antojitos "Corral"',
         category: 'Antojitos',
         address: 'Col. Palmilla, Hidalgo del Parral, Chih.',
+        reference: 'Cocina casera en la parte media de Col. Palmilla.',
         phone: '627 140 9921',
         hours: 'Vie - Dom · 18:00 - 23:00',
         isOpen: true,
@@ -1105,6 +1206,7 @@
         name: 'Estética Michelle y Barbershop',
         category: 'Barbería y Estética',
         address: 'Col. Morelos, Hidalgo del Parral, Chih.',
+        reference: 'Local de esquina en Col. Morelos.',
         phone: '627 519 8843',
         hours: 'Lun - Sáb · 10:00 - 20:00',
         isOpen: false,
@@ -1126,9 +1228,10 @@
     let db = loadDb();
     let ownerSession = loadOwnerSession();
     let activeCategory = 'Todos';
-    let authMode = 'register'; // 'register' | 'login'
+    let focusedBizId = null;
+    let authMode = 'register';
     let selectedPlan = 'basic';
-    let mainMap, markersLayer, pickerMap, pickerPin;
+    let mainMap, markersLayer, streetTileLayer, satTileLayer, pickerMap, pickerPin;
 
     function loadDb() {
       try {
@@ -1169,6 +1272,119 @@
       el.textContent = msg;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function buildGoogleMapsDirectionsUrl(b) {
+      const query = encodeURIComponent(`${b.name}, ${b.address}`); return `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}&destination_place_id=&query=${query}`;
+    }
+
+    function buildGoogleMapsPlaceUrl(b) {
+      const query = encodeURIComponent(`${b.name},${b.address}`);
+      return `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}`;
+    }
+
+    function buildGoogleMapsEmbedUrl(b) {
+      return `https://maps.google.com/maps?q=${b.lat},${b.lng}&hl=es&z=17&output=embed`;
+    }
+
+    function focusBusinessLocation(id, switchToSat = false) {
+      const b = db.businesses.find(item => item.id === id);
+      if (!b) return;
+      focusedBizId = id;
+
+      if (switchToSat) {
+        setMapLayer('sat');
+      }
+
+      if (mainMap) {
+        mainMap.flyTo([b.lat, b.lng], 17, { duration: 0.9 });
+      }
+
+      renderPlaceSpotlight(b);
+      renderAll();
+
+      // Abrir popup del marcador correspondiente
+      if (markersLayer) {
+        markersLayer.eachLayer(layer => {
+          if (layer.bizId === id) {
+            layer.openPopup();
+          }
+        });
+      }
+
+      // En pantallas móviles desplazar suavemente al mapa
+      if (window.innerWidth <= 980) {
+        document.querySelector('.map-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderPlaceSpotlight(b) {
+      const spot = document.getElementById('placeSpotlight');
+      if (!b) {
+        spot.classList.remove('active');
+        spot.innerHTML = '';
+        return;
+      }
+
+      const dirUrl = buildGoogleMapsDirectionsUrl(b);
+      const placeUrl = buildGoogleMapsPlaceUrl(b);
+      const embedUrl = buildGoogleMapsEmbedUrl(b);
+
+      spot.classList.add('active');
+      spot.innerHTML = `
+        <div class="spotlight-head">
+          <div>
+            <span style="font-size:0.72rem; font-weight:800; color:var(--gmaps); text-transform:uppercase;">Ubicación exacta del comercio</span>
+            <h3 style="font-size:1rem; font-weight:800; color:var(--navy);">${b.name}</h3>
+            <p style="font-size:0.8rem; color:var(--text);">${b.address}</p>${b.reference ? `<p style="font-size:0.76rem; color:var(--muted); margin-top:2px;">Ref: ${b.reference}</p>` : ''}
+          </div>
+          <button type="button" class="x-btn" onclick="closeSpotlight()" title="Cerrar vista del lugar">&times;</button>
+        </div>
+
+        <iframe
+          class="spotlight-embed"
+          src="${embedUrl}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Vista del lugar ${b.name}"
+        ></iframe>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="${dirUrl}" target="_blank" rel="noopener" class="btn btn-gmaps btn-sm">
+            Cómo llegar en Google Maps
+          </a>
+          <a href="${placeUrl}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+            Abrir lugar / Street View
+          </a>
+          <button type="button" class="btn btn-teal btn-sm" onclick="openDetail('${b.id}')">
+            Ver menú completo
+          </button>
+        </div>
+      `;
+    }
+
+    function closeSpotlight() {
+      focusedBizId = null;
+      renderPlaceSpotlight(null);
+      renderAll();
+    }
+
+    function setMapLayer(mode) {
+      if (!mainMap) return;
+      const btnStreet = document.getElementById('btnLayerStreet');
+      const btnSat = document.getElementById('btnLayerSat');
+
+      if (mode === 'sat') {
+        if (mainMap.hasLayer(streetTileLayer)) mainMap.removeLayer(streetTileLayer);
+        if (!mainMap.hasLayer(satTileLayer)) satTileLayer.addTo(mainMap);
+        btnSat.classList.add('active');
+        btnStreet.classList.remove('active');
+      } else {
+        if (mainMap.hasLayer(satTileLayer)) mainMap.removeLayer(satTileLayer);
+        if (!mainMap.hasLayer(streetTileLayer)) streetTileLayer.addTo(mainMap);
+        btnStreet.classList.add('active');
+        btnSat.classList.remove('active');
+      }
     }
 
     function renderHeader() {
@@ -1249,39 +1465,12 @@
           method
         });
         closeModal('ownerAuthModal');
-        showToast(`Registro y pago confirmados (${method})`);
-      } else {
-        const existing = db.businesses.find(b => b.ownerEmail === email);
-        setOwnerSession({
-          name: existing ? existing.name : 'Propietario',
-          email,
-          plan: 'basic',
-          planLabel: 'Plan Emprendedor $149/mes',
-          quota: 1
-        });
-        closeModal('ownerAuthModal');
-        showToast('Bienvenido de nuevo a tu panel de comercio');
-      }
-    }
-
-    function renderOwnerPanel() {
-      const panel = document.getElementById('ownerPanel');
-      if (!ownerSession) {
-        panel.classList.remove('active');
-        return;
-      }
-
-      panel.classList.add('active');
-      const mine = db.businesses.filter(b => b.ownerEmail === ownerSession.email);
-      const totalViews = mine.reduce((acc, b) => acc + (b.views || 0), 0);
-
-      document.getElementById('ownerPlanText').textContent =
-        `${ownerSession.planLabel} · Comercios registrados: ${mine.length} de ${ownerSession.quota}`;
+        showToast(`Registro y pago confirmados (${method})`); } else { const existing = db.businesses.find(b => b.ownerEmail === email); setOwnerSession({ name: existing ? existing.name : 'Propietario', email, plan: 'basic', planLabel: 'Plan Emprendedor $149/mes', quota: 1 }); closeModal('ownerAuthModal'); showToast('Bienvenido de nuevo a tu panel de comercio'); } }  function renderOwnerPanel() { const panel = document.getElementById('ownerPanel'); if (!ownerSession) { panel.classList.remove('active'); return; }  panel.classList.add('active'); const mine = db.businesses.filter(b => b.ownerEmail === ownerSession.email); const totalViews = mine.reduce((acc, b) => acc + (b.views \vert{}\vert{} 0), 0);  document.getElementById('ownerPlanText').textContent = `${ownerSession.planLabel} · Comercios registrados: ${mine.length} de${ownerSession.quota}`;
 
       document.getElementById('ownerStats').innerHTML = `
         <div class="stat-card">
           <small>Locales en plan</small>
-          <strong>${mine.length} / ${ownerSession.quota}</strong>
+          <strong>${mine.length} /${ownerSession.quota}</strong>
         </div>
         <div class="stat-card">
           <small>Vistas de clientes</small>
@@ -1301,7 +1490,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:var(--surface-alt);">
             <div>
               <strong style="color:var(--navy);">${b.name}</strong>
-              <div style="font-size:0.77rem; color:var(--muted);">${b.address} · ${b.hasDelivery ? 'Con domicilio' : 'Sin domicilio'}</div>
+              <div style="font-size:0.77rem; color:var(--muted);">${b.address} ·${b.hasDelivery ? 'Con domicilio' : 'Sin domicilio'}</div>
             </div>
             <div style="display:flex; gap:8px;">
               <button type="button" class="btn btn-sm ${b.isOpen ? 'btn-teal' : 'btn-ghost'}" onclick="toggleOpen('${b.id}')">
@@ -1322,7 +1511,7 @@
         const mine = db.businesses.filter(b => b.ownerEmail === ownerSession.email);
         const editing = Boolean(document.getElementById('editId').value);
         if (!editing && mine.length >= ownerSession.quota) {
-          showToast(`Tu ${ownerSession.planLabel} permite hasta ${ownerSession.quota} comercio(s).`);
+          showToast(`Tu ${ownerSession.planLabel} permite hasta${ownerSession.quota} comercio(s).`);
           return;
         }
       }
@@ -1340,7 +1529,7 @@
     function initPicker(lat, lng) {
       setTimeout(() => {
         if (!pickerMap) {
-          pickerMap = L.map('pickerMap').setView([lat, lng], 14);
+          pickerMap = L.map('pickerMap').setView([lat, lng], 15);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap'
           }).addTo(pickerMap);
@@ -1355,7 +1544,7 @@
           });
         } else {
           pickerMap.invalidateSize();
-          pickerMap.setView([lat, lng], 14);
+          pickerMap.setView([lat, lng], 15);
           pickerPin.setLatLng([lat, lng]);
         }
         setPickerCoords(lat, lng);
@@ -1392,7 +1581,7 @@
       document.getElementById('fAddress').value = b.address;
       document.getElementById('fHours').value = b.hours;
       document.getElementById('fDesc').value = b.description;
-      document.getElementById('fMenu').value = (b.menu || []).map(m => `${m.item} — ${m.price}`).join('\n');
+      document.getElementById('fMenu').value = (b.menu || []).map(m => `${m.item} —${m.price}`).join('\n');
       document.getElementById('formTitle').textContent = 'Editar comercio';
       document.getElementById('formWrap').style.display = 'block';
       initPicker(b.lat, b.lng);
@@ -1480,6 +1669,7 @@
 
     function resetHome() {
       clearFilters();
+      closeSpotlight();
       if (mainMap) mainMap.setView(PARRAL_CENTER, 13);
     }
 
@@ -1492,30 +1682,11 @@
         const okCat = activeCategory === 'Todos' || b.category === activeCategory;
         const okDel = !onlyDelivery || Boolean(b.hasDelivery);
         const okOpen = !onlyOpen || Boolean(b.isOpen);
-        const menuText = (b.menu || []).map(m => `${m.item} ${m.price}`).join(' ').toLowerCase();
-        const okQuery = !q ||
-          b.name.toLowerCase().includes(q) ||
-          b.address.toLowerCase().includes(q) ||
-          b.category.toLowerCase().includes(q) ||
-          b.description.toLowerCase().includes(q) ||
-          menuText.includes(q);
-        return okCat && okDel && okOpen && okQuery;
-      });
-    }
-
-    function openDetail(id) {
-      const b = db.businesses.find(item => item.id === id);
-      if (!b) return;
-
-      b.views = (b.views || 0) + 1;
-      saveDb();
-      renderOwnerPanel();
-
-      const digits = b.phone.replace(/\D/g, '');
-      const waMsg = b.hasDelivery
-        ? `Hola, vi ${b.name} en Conecta Parral y me gustaría pedir de su menú a domicilio.`
+        const menuText = (b.menu || []).map(m => `${m.item} ${m.price}`).join(' ').toLowerCase(); const okQuery = !q \vert{}\vert{} b.name.toLowerCase().includes(q) \vert{}\vert{} b.address.toLowerCase().includes(q) \vert{}\vert{} b.category.toLowerCase().includes(q) \vert{}\vert{} b.description.toLowerCase().includes(q) \vert{}\vert{} menuText.includes(q); return okCat && okDel && okOpen && okQuery; }); }  function openDetail(id) { const b = db.businesses.find(item => item.id === id); if (!b) return;  b.views = (b.views \vert{}\vert{} 0) + 1; saveDb(); renderOwnerPanel();  const digits = b.phone.replace(/\D/g, ''); const waMsg = b.hasDelivery ? `Hola, vi ${b.name} en Conecta Parral y me gustaría pedir de su menú a domicilio.`
         : `Hola, vi ${b.name} en Conecta Parral y me gustaría pedir información.`;
       const waUrl = `https://wa.me/52${digits}?text=${encodeURIComponent(waMsg)}`;
+      const dirUrl = buildGoogleMapsDirectionsUrl(b);
+      const embedUrl = buildGoogleMapsEmbedUrl(b);
 
       const menuItemsHtml = (b.menu || []).length
         ? `<ul class="menu-modal-list">${b.menu.map(m => `<li><span>${m.item}</span><strong>${m.price}</strong></li>`).join('')}</ul>`
@@ -1527,131 +1698,4 @@
             <div class="tags-line">
               <span class="tag-cat">${b.category}</span>
               <span class="${b.hasDelivery ? 'tag-delivery-yes' : 'tag-delivery-no'}">
-                ${b.hasDelivery ? 'Servicio a domicilio' : 'Sin servicio a domicilio'}
-              </span>
-            </div>
-            <h2 style="margin-top:4px;">${b.name}</h2>
-          </div>
-          <button type="button" class="x-btn" onclick="closeModal('detailModal')">&times;</button>
-        </div>
-
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">${b.description}</p>
-
-        <div class="biz-meta" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:12px;">
-          <div><strong>Dirección:</strong> ${b.address}</div>
-          <div><strong>Teléfono:</strong> ${b.phone}</div>
-          <div><strong>Horario:</strong> ${b.hours}</div>
-          <div><strong>Domicilio:</strong> ${b.deliveryNote || (b.hasDelivery ? 'Sí disponible' : 'No disponible')}</div>
-          <div><strong>Estado:</strong> <span class="pill-status ${b.isOpen ? 'pill-open' : 'pill-closed'}">${b.isOpen ? 'Abierto' : 'Cerrado'}</span></div>
-        </div>
-
-        <h3 style="font-size:0.92rem; color:var(--navy); margin-top:12px;">Menú / Catálogo</h3>
-        ${menuItemsHtml}
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-teal btn-sm">Pedir / Contactar por WhatsApp</a>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('detailModal')">Cerrar</button>
-        </div>
-      `;
-
-      document.getElementById('detailModal').classList.add('open');
-      if (mainMap) mainMap.setView([b.lat, b.lng], 15);
-    }
-
-    function renderAll() {
-      const list = getFiltered();
-      document.getElementById('countLabel').textContent = `${list.length} comercio(s)`;
-
-      const listEl = document.getElementById('businessList');
-      if (list.length === 0) {
-        listEl.innerHTML = `
-          <div class="biz-card" style="grid-template-columns:1fr; text-align:center;">
-            <div>
-              <p style="font-weight:800; color:var(--navy); margin-bottom:4px;">No hay comercios con ese filtro</p>
-              <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">Cambia los filtros para ver los negocios locales disponibles.</p>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="clearFilters()">Mostrar todos</button>
-            </div>
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = list.map(b => {
-          const theme = THUMB_THEMES[b.category] || { bg: 'linear-gradient(135deg, #0B3B60, #1E7E8B)', badge: 'LOCAL' };
-          const topMenu = (b.menu || []).slice(0, 2).map(m => `${m.item} (${m.price})`).join(' · ');
-
-          return `
-            <article class="biz-card" onclick="openDetail('${b.id}')">
-              <div class="biz-thumb" style="background:${theme.bg};">
-                <div>${theme.badge}</div>
-                <small>${b.hasDelivery ? 'A domicilio' : 'En local'}</small>
-              </div>
-              <div>
-                <div class="biz-header">
-                  <div>
-                    <div class="tags-line">
-                      <span class="tag-cat">${b.category}</span>
-                      <span class="${b.hasDelivery ? 'tag-delivery-yes' : 'tag-delivery-no'}">
-                        ${b.hasDelivery ? 'A domicilio' : 'Sin domicilio'}
-                      </span>
-                    </div>
-                    <h3 class="biz-title">${b.name}</h3>
-                  </div>
-                  <span class="pill-status ${b.isOpen ? 'pill-open' : 'pill-closed'}">
-                    ${b.isOpen ? 'Abierto' : 'Cerrado'}
-                  </span>
-                </div>
-
-                <p class="biz-desc">${b.description}</p>
-
-                ${topMenu ? `
-                  <div class="menu-preview">
-                    <strong>Menú destacado:</strong>
-                    <span>${topMenu}</span>
-                  </div>
-                ` : ''}
-
-                <div class="biz-meta">
-                  <div><strong>Dirección:</strong> ${b.address}</div>
-                  <div><strong>Tel:</strong> ${b.phone} · <strong>Horario:</strong> ${b.hours}</div>
-                </div>
-
-                <div class="biz-actions">
-                  <button type="button" class="btn btn-register btn-sm" onclick="event.stopPropagation(); openDetail('${b.id}')">Ver menú completo y detalles</button>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      if (mainMap && markersLayer) {
-        markersLayer.clearLayers();
-        list.forEach(b => {
-          const marker = L.marker([b.lat, b.lng]).addTo(markersLayer);
-          marker.bindPopup(`
-            <strong>${b.name}</strong><br/>
-            <span style="font-size:11px; color:#1E7E8B;">${b.category} · ${b.hasDelivery ? 'A domicilio' : 'Solo en local'}</span><br/>
-            <span style="font-size:11px; color:#444;">${b.address}</span><br/>
-            <button onclick="openDetail('${b.id}')" style="margin-top:6px; padding:4px 9px; background:#0B3B60; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:11px;">Ver menú</button>
-          `);
-        });
-      }
-    }
-
-    function initMainMap() {
-      mainMap = L.map('map').setView(PARRAL_CENTER, 13);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(mainMap);
-      markersLayer = L.layerGroup().addTo(mainMap);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      renderHeader();
-      renderChips();
-      renderOwnerPanel();
-      initMainMap();
-      renderAll();
-    });
-  </script>
-</body>
-</html>
+                ${b.hasDelivery ? 'Servicio a
